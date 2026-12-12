@@ -368,10 +368,23 @@ public sealed class MainForm : Form
 
         if (sfd.ShowDialog() == DialogResult.OK)
         {
-            NotDepolamaServisi.DisaAktarTxt(_seciliNot, sfd.FileName);
-            _lblDurum.Text = $"TXT olarak dışa aktarıldı: {Path.GetFileName(sfd.FileName)}";
-            MessageBox.Show("Not başarıyla TXT olarak kaydedildi.", "Dışa Aktarma Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                SeciliNotuTxtDosyasinaAktar(_seciliNot, sfd.FileName);
+                MessageBox.Show("Not başarıyla TXT olarak kaydedildi.", "Dışa Aktarma Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _lblDurum.Text = "Not dışa aktarılamadı.";
+                MessageBox.Show("Dosya kaydedilemedi. Yazma izniniz olan bir konum seçin.", "Dışa Aktarma Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
+    }
+
+    private void SeciliNotuTxtDosyasinaAktar(Not not, string yol)
+    {
+        NotDepolamaServisi.DisaAktarTxt(not, yol);
+        _lblDurum.Text = $"TXT olarak dışa aktarıldı: {Path.GetFileName(yol)}";
     }
 
     private void TumunuTxtAktar()
